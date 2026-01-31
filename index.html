@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Gimnasio Mental - Aplicación de entrenamiento de memoria con juegos de familia y temas educativos">
+    <meta name="author" content="Gimnasio Mental">
+    <title>Gimnasio Mental - Entrena tu Memoria</title>
+    <style>
+        /* Reset y configuración base */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica', 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            -webkit-font-smoothing: antialiased;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        /* Estilos del menú principal */
+        h1 {
+            color: white;
+            text-align: center;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .subtitle {
+            color: white;
+            text-align: center;
+            font-size: 1.2em;
+            margin-bottom: 40px;
+            opacity: 0.9;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        }
+        
+        .card-content {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .icon {
+            font-size: 3em;
+            width: 80px;
+            height: 80px;
+            background: #f0f0f0;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        
+        .card-info h2 {
+            color: #333;
+            font-size: 1.5em;
+            margin-bottom: 5px;
+        }
+        
+        .card-info p {
+            color: #666;
+            font-size: 1em;
+        }
+        
+        /* Pantallas de juego */
+        .screen {
+            display: none;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .screen.active {
+            display: block;
+        }
+        
+        /* Botones */
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 1.1em;
+            cursor: pointer;
+            margin: 10px 5px;
+            transition: background 0.2s;
+            font-weight: 500;
+        }
+        
+        button:hover {
+            background: #5568d3;
+        }
+        
+        button:active {
+            transform: scale(0.98);
+        }
+        
+        .back-btn {
+            background: #999;
+            margin-bottom: 20px;
+        }
+        
+        .back-btn:hover {
+            background: #777;
+        }
+        
+        /* Barra de progreso */
+        .progress {
+            background: #e5e7eb;
+            height: 30px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        
+        .progress-bar {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            height: 100%;
+            transition: width 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+        
+        /* Juego de familia */
+        .photo {
+            width: 200px;
+            height: 200px;
+            background: linear-gradient(135deg, #f0f0f0 0%, #e5e5e5 100%);
+            border-radius: 15px;
+            margin: 20px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 6em;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        
+        .hint {
+            text-align: center;
+            color: #666;
+            font-style: italic;
+            margin-bottom: 20px;
+            font-size: 1.1em;
+        }
+        
+        .title {
+            text-align: center;
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            font-weight: 600;
+        }
+        
+        /* Opciones */
+        .options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin: 20px 0;
+        }
+        
+        .option {
+            padding: 15px;
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: center;
+            font-size: 1.1em;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+        
+        .option:hover {
+            border-color: #667eea;
+            background: #f9f9f9;
+            transform: scale(1.02);
+        }
+        
+        .option.correct {
+            background: #10b981;
+            color: white;
+            border-color: #10b981;
+            animation: pulse 0.5s;
+        }
+        
+        .option.incorrect {
+            background: #ef4444;
+            color: white;
+            border-color: #ef4444;
+            animation: shake 0.5s;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        
+        /* Feedback */
+        .feedback {
+            text-align: center;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 8px;
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+        
+        .feedback.success {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        
+        .feedback.error {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        
+        /* Celebración */
+        .celebration {
+            text-align: center;
+            padding: 30px;
+        }
+        
+        .celebration .emoji {
+            font-size: 5em;
+            margin-bottom: 20px;
+            animation: bounce 1s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        .celebration h2 {
+            color: #333;
+            font-size: 2em;
+            margin-bottom: 15px;
+        }
+        
+        .celebration p {
+            color: #666;
+            font-size: 1.2em;
+            margin-bottom: 20px;
+        }
+        
+        /* Temas educativos */
+        .summary {
+            background: #f0f9ff;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            line-height: 1.8;
+            color: #1e40af;
+            border-left: 4px solid #3b82f6;
+        }
+        
+        .topic-list {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .topic-btn {
+            padding: 20px;
+            background: linear-gradient(135deg, #f3e5f5 0%, #e1bee7 100%);
+            border: 2px solid #a18cd1;
+            border-radius: 12px;
+            cursor: pointer;
+            text-align: center;
+            font-size: 1.1em;
+            font-weight: bold;
+            color: #2d3561;
+            transition: all 0.2s;
+        }
+        
+        .topic-btn:hover {
+            transform: scale(1.05);
+            border-color: #764ba2;
+            box-shadow: 0 4px 12px rgba(161, 140, 209, 0.4);
+        }
+        
+        /* Estadísticas */
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+        
+        .stat-card h3 {
+            font-size: 1.2em;
+            margin-bottom: 10px;
+            opacity: 0.9;
+        }
+        
+        .stat-card .big {
+            font-size: 3em;
+            font-weight: bold;
+            display: block;
+        }
+        
+        .history-item {
+            background: #f3f4f6;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .history-item .info {
+            flex: 1;
+        }
+        
+        .history-item .info strong {
+            display: block;
+            color: #333;
+            font-size: 1.1em;
+            margin-bottom: 5px;
+        }
+        
+        .history-item .info small {
+            color: #666;
+            font-size: 0.9em;
+        }
+        
+        .history-item .score {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        /* Responsive */
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 2em;
+            }
+            
+            .options,
+            .topic-list,
+            .stat-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .photo {
+                width: 180px;
+                height: 180px;
+                font-size: 5em;
+            }
+            
+            .card-content {
+                gap: 15px;
+            }
+            
+            .icon {
+                width: 60px;
+                height: 60px;
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Menú Principal -->
+        <div id="menu">
+            <h1>🧠 Gimnasio Mental</h1>
+            <p class="subtitle">¡Hola! Vamos a entrenar tu memoria.</p>
+            
+            <div class="card" onclick="goToFamily()">
+                <div class="card-content">
+                    <div class="icon">👨‍👩‍👧‍👦</div>
+                    <div class="card-info">
+                        <h2>Mi Familia</h2>
+                        <p>46 familiares en 8 niveles progresivos</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card" onclick="goToLearn()">
+                <div class="card-content">
+                    <div class="icon">🧠</div>
+                    <div class="card-info">
+                        <h2>Aprende y Recuerda</h2>
+                        <p>4 temas educativos con preguntas</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card" onclick="goToStats()">
+                <div class="card-content">
+                    <div class="icon">📊</div>
+                    <div class="card-info">
+                        <h2>Mis Estadísticas</h2>
+                        <p>Revisa tu progreso y logros</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Pantalla: Mi Familia -->
+        <div id="familyScreen" class="screen">
+            <button class="back-btn" onclick="goToMenu()">← Volver al Menú</button>
+            <div class="progress">
+                <div class="progress-bar" id="famProgress" style="width: 0%">
+                    <span id="famProgressText">0%</span>
+                </div>
+            </div>
+            <h2 class="title" id="familyTitle">Nivel 1</h2>
+            <div id="familyQuiz">
+                <div class="photo" id="familyPhoto">👤</div>
+                <p class="hint" id="familyHint">¿Quién es esta persona?</p>
+                <div class="options" id="familyOptions"></div>
+                <div id="familyFeedback"></div>
+            </div>
+            <div id="familyComplete" style="display:none;">
+                <div class="celebration">
+                    <div class="emoji">🎉</div>
+                    <h2>¡Nivel Completado!</h2>
+                    <p>¡Excelente trabajo!</p>
+                    <button onclick="nextLevel()">Siguiente Nivel →</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Pantalla: Aprende y Recuerda -->
+        <div id="learnScreen" class="screen">
+            <button class="back-btn" onclick="goToMenu()">← Volver al Menú</button>
+            <h2 class="title">🧠 Aprende y Recuerda</h2>
+            
+            <div id="topicSelection">
+                <p style="text-align: center; color: #666; margin-bottom: 20px; font-size: 1.1em;">
+                    Elige un tema para aprender:
+                </p>
+                <div class="topic-list" id="topicList"></div>
+            </div>
+            
+            <div id="learnSummary" style="display:none;">
+                <h3 id="learnTopicTitle" style="text-align: center; margin-bottom: 20px; color: #333; font-size: 1.5em;"></h3>
+                <div class="summary" id="summaryText"></div>
+                <button onclick="startQuiz()">Comenzar Preguntas →</button>
+            </div>
+            
+            <div id="learnQuiz" style="display:none;">
+                <div class="progress">
+                    <div class="progress-bar" id="learnProgress" style="width: 0%">
+                        <span id="learnProgressText">0%</span>
+                    </div>
+                </div>
+                <h3 id="learnQuizTitle" style="text-align: center; margin-bottom: 20px; color: #333;">Pregunta 1</h3>
+                <p id="learnQuestion" style="font-size: 1.2em; margin-bottom: 20px; text-align: center; color: #333; font-weight: 500;"></p>
+                <div class="options" id="learnOptions"></div>
+                <div id="learnFeedback"></div>
+            </div>
+            
+            <div id="learnComplete" style="display:none;">
+                <div class="celebration">
+                    <div class="emoji">🎓</div>
+                    <h2>¡Tema Completado!</h2>
+                    <p id="learnScore"></p>
+                    <button onclick="goToMenu()">Volver al Menú</button>
+                    <button onclick="resetLearn()" style="background: #a18cd1;">Otro Tema</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Pantalla: Estadísticas -->
+        <div id="statsScreen" class="screen">
+            <button class="back-btn" onclick="goToMenu()">← Volver al Menú</button>
+            <h2 class="title">📊 Mis Estadísticas</h2>
+            
+            <div class="stat-grid">
+                <div class="stat-card">
+                    <h3>Sesiones Totales</h3>
+                    <span class="big" id="statTotalSessions">0</span>
+                </div>
+                <div class="stat-card">
+                    <h3>Precisión Media</h3>
+                    <span class="big" id="statAccuracy">0%</span>
+                </div>
+                <div class="stat-card">
+                    <h3>Familia Jugada</h3>
+                    <span class="big" id="statFamilyPlayed">0</span>
+                </div>
+                <div class="stat-card">
+                    <h3>Temas Completados</h3>
+                    <span class="big" id="statTopicsCompleted">0</span>
+                </div>
+            </div>
+            
+            <h3 style="margin: 30px 0 15px 0; color: #333;">📚 Historial de Temas Aprendidos</h3>
+            <div id="topicHistory"></div>
+        </div>
+    </div>
+    
+    <script>
+        // ==================== DATOS DEL JUEGO ====================
+        
+        // Datos de la familia (46 personas en 8 niveles)
+        const familyData = {
+            1: [
+                {name:"Marianela", hint:"Tu esposa, madre de tus 4 hijos", emoji:"💐"},
+                {name:"Andres", hint:"Tu hijo mayor", emoji:"⚽"},
+                {name:"Alexandra", hint:"Tu hija, apodada 'Alex'", emoji:"🌸"},
+                {name:"Antonio", hint:"Tu hijo", emoji:"🎯"},
+                {name:"Ana", hint:"Tu hija menor", emoji:"🌺"}
+            ],
+            2: [
+                {name:"William", hint:"Tu yerno, esposo de Alexandra", emoji:"🏀"},
+                {name:"Ricardo", hint:"Tu yerno, esposo de Ana", emoji:"🎾"},
+                {name:"Denisse", hint:"Tu nuera, esposa de Andres", emoji:"🌷"}
+            ],
+            3: [
+                {name:"Guillermo", hint:"Tu nieto, hijo de Alexandra y William", emoji:"🚀"},
+                {name:"Isabella", hint:"Tu nieta, hija de Alexandra y William", emoji:"🦋"},
+                {name:"Juan Andres", hint:"Tu nieto, hijo de Alexandra y William", emoji:"🎸"},
+                {name:"Mateo", hint:"Tu nieto, hijo de Antonio y Andrea", emoji:"🏐"},
+                {name:"Camila", hint:"Tu nieta, hija de Antonio y Andrea", emoji:"🌻"},
+                {name:"Sofia", hint:"Tu nieta, hija de Andres y Denisse", emoji:"🎨"},
+                {name:"Leopoldo", hint:"Tu nieto, hijo de Ana y Ricardo", emoji:"🎮"}
+            ],
+            4: [
+                {name:"Francisco", hint:"Tu hermano, esposo de Frances", emoji:"📚"},
+                {name:"Frances", hint:"Tu cuñada, esposa de Francisco", emoji:"🌼"},
+                {name:"Ines", hint:"Tu hermana", emoji:"🎭"},
+                {name:"Juan Carlos", hint:"Tu hermano", emoji:"⚔️"},
+                {name:"Matela", hint:"Tu hermana", emoji:"🎪"}
+            ],
+            5: [
+                {name:"Augusto Perez", hint:"Tu suegro, padre de Marianela", emoji:"👔"},
+                {name:"Marielena", hint:"Tu suegra, madre de Marianela", emoji:"👗"},
+                {name:"Andreina Perez", hint:"Tu cuñada, hermana de Marianela", emoji:"🌹"},
+                {name:"Augusto Jose", hint:"Tu cuñado, hermano de Marianela", emoji:"🎩"},
+                {name:"Andreina Vogeler", hint:"Tu cuñada política, esposa de Augusto José", emoji:"💍"},
+                {name:"Anabel", hint:"Tu cuñada, hermana de Marianela", emoji:"🌸"},
+                {name:"Fernando Morey", hint:"Tu cuñado político, esposo de Anabel", emoji:"🎯"}
+            ],
+            6: [
+                {name:"Maria Elisa", hint:"Tu sobrina, hija de Francisco", emoji:"🎹"},
+                {name:"Alejandro Jose", hint:"Tu sobrino, hijo de Francisco", emoji:"🎺"},
+                {name:"Frances Maria", hint:"Tu sobrina, hija de Francisco", emoji:"🎻"},
+                {name:"Cristina", hint:"Tu sobrina, hija de Juan Carlos", emoji:"🎼"},
+                {name:"Fernando G", hint:"Tu sobrino, hijo de Juan Carlos", emoji:"🥁"},
+                {name:"Carlota", hint:"Tu sobrina, hija de Juan Carlos", emoji:"🎵"},
+                {name:"Patricia", hint:"Tu sobrina, hija de Matela", emoji:"🎤"},
+                {name:"Juan Carlos O", hint:"Tu sobrino, hijo de Matela", emoji:"🎸"}
+            ],
+            7: [
+                {name:"Carlos Alberto", hint:"Tu sobrino, hijo de Andreina Pérez", emoji:"⚽"},
+                {name:"Rafael", hint:"Tu sobrino, hijo de Andreina Pérez", emoji:"🏀"},
+                {name:"Andrea Villegas", hint:"Tu sobrina, hija de Andreina Pérez", emoji:"🎾"},
+                {name:"Nicholas", hint:"Tu sobrino, hijo de Andreina Pérez", emoji:"⛳"},
+                {name:"Ana Elena", hint:"Tu sobrina, hija de Augusto José", emoji:"🏐"},
+                {name:"Federica", hint:"Tu sobrina, hija de Augusto José", emoji:"🎿"}
+            ],
+            8: [
+                {name:"Augusto Jose Vogeler", hint:"Tu sobrino, hijo de Augusto José", emoji:"🏊"},
+                {name:"Alejandra Vogeler", hint:"Tu sobrina, hija de Augusto José", emoji:"🚴"},
+                {name:"Fernando Andres", hint:"Tu sobrino, hijo de Anabel", emoji:"🏇"},
+                {name:"Luis Enrique", hint:"Tu sobrino, hijo de Anabel", emoji:"🤸"},
+                {name:"Anabela Morey", hint:"Tu sobrina, hija de Anabel", emoji:"⛷️"}
+            ]
+        };
+        
+        // Todos los nombres para generar opciones
+        const allNames = ["Marianela","Andres","Alexandra","Antonio","Ana","William","Ricardo","Denisse","Guillermo","Isabella","Juan Andres","Mateo","Camila","Sofia","Leopoldo","Francisco","Frances","Ines","Juan Carlos","Matela","Augusto Perez","Marielena","Andreina Perez","Augusto Jose","Andreina Vogeler","Anabel","Fernando Morey","Maria Elisa","Alejandro Jose","Frances Maria","Cristina","Fernando G","Carlota","Patricia","Juan Carlos O","Carlos Alberto","Rafael","Andrea Villegas","Nicholas","Ana Elena","Federica","Augusto Jose Vogeler","Alejandra Vogeler","Fernando Andres","Luis Enrique","Anabela Morey"];
+        
+        // Títulos de los niveles
+        const levelTitles = {
+            1: "Nivel 1: Familia Inmediata",
+            2: "Nivel 2: Yernos y Nuera",
+            3: "Nivel 3: Nietos",
+            4: "Nivel 4: Hermanos",
+            5: "Nivel 5: Suegros y Cuñados",
+            6: "Nivel 6: Sobrinos Guruceaga",
+            7: "Nivel 7: Sobrinos Pérez (1)",
+            8: "Nivel 8: Sobrinos Pérez (2)"
+        };
+        
+        // Temas educativos
+        const topics = {
+            cafe: {
+                title: "☕ Historia del Café",
+                summary: "El café se descubrió en Etiopía alrededor del siglo IX. Según la leyenda, un pastor llamado Kaldi notó que sus cabras se volvían más enérgicas después de comer ciertos frutos rojos. El café llegó a Arabia en el siglo XV y se convirtió en una bebida popular. Los turcos lo llevaron a Europa en el siglo XVII. La primera cafetería europea abrió en Venecia en 1645. En el siglo XVIII, el café llegó a América. Brasil se convirtió en el mayor productor mundial en el siglo XIX. Hoy el café es la segunda bebida más consumida después del agua, y su cultivo emplea a millones de personas en todo el mundo.",
+                questions: [
+                    {q:"¿En qué país se descubrió el café?", opts:["Etiopía","Brasil","Arabia","Turquía"], c:"Etiopía"},
+                    {q:"¿Cómo se llamaba el pastor?", opts:["Kaldi","Ahmed","Ibrahim","Ali"], c:"Kaldi"},
+                    {q:"¿En qué siglo llegó a Europa?", opts:["XVII","IX","XV","XIX"], c:"XVII"},
+                    {q:"¿Dónde abrió la primera cafetería europea?", opts:["Venecia","París","Londres","Viena"], c:"Venecia"},
+                    {q:"¿Qué país es el mayor productor?", opts:["Brasil","Colombia","Vietnam","Etiopía"], c:"Brasil"},
+                    {q:"¿Qué observó Kaldi en las cabras?", opts:["Más energía","Dormían más","Saltaban","Corrían"], c:"Más energía"},
+                    {q:"¿En qué siglo llegó a América?", opts:["XVIII","XV","XVII","XIX"], c:"XVIII"},
+                    {q:"¿Segunda bebida más consumida?", opts:["Café","Té","Leche","Cerveza"], c:"Café"},
+                    {q:"¿Qué frutos comían las cabras?", opts:["Rojos","Verdes","Amarillos","Morados"], c:"Rojos"}
+                ]
+            },
+            artemis: {
+                title: "🚀 Programa Artemis",
+                summary: "Artemis es el programa de la NASA para regresar humanos a la Luna y establecer presencia sostenible para 2030. Lleva el nombre de la diosa griega de la Luna, hermana gemela de Apolo. Artemis I fue una misión no tripulada exitosa en 2022. Artemis II llevará astronautas alrededor de la Luna en 2025. Artemis III alunizará cerca del polo sur lunar en 2026, incluyendo la primera mujer y persona de color en la Luna. El programa utiliza el cohete SLS (Space Launch System), el más poderoso jamás construido. La nave Orion transportará a los astronautas. Se construirá la estación Gateway en órbita lunar como base. El objetivo final es preparar misiones tripuladas a Marte.",
+                questions: [
+                    {q:"¿Qué es el Programa Artemis?", opts:["Misión a la Luna","Misión a Marte","Satélite","Telescopio"], c:"Misión a la Luna"},
+                    {q:"¿De quién toma el nombre?", opts:["Diosa griega","Astronauta","Científico","Planeta"], c:"Diosa griega"},
+                    {q:"¿Cuándo fue Artemis I?", opts:["2022","2020","2023","2021"], c:"2022"},
+                    {q:"¿Cuándo está previsto Artemis III?", opts:["2026","2024","2025","2027"], c:"2026"},
+                    {q:"¿Dónde alunizará Artemis III?", opts:["Polo sur","Polo norte","Ecuador","Mar tranquilo"], c:"Polo sur"},
+                    {q:"¿Qué cohete usa el programa?", opts:["SLS","Falcon","Saturn","Delta"], c:"SLS"},
+                    {q:"¿Cómo se llama la nave?", opts:["Orion","Apollo","Dragon","Artemis"], c:"Orion"},
+                    {q:"¿Qué es Gateway?", opts:["Estación lunar","Cohete","Planeta","Satélite"], c:"Estación lunar"},
+                    {q:"¿Objetivo final de Artemis?", opts:["Preparar Marte","Solo la Luna","Asteroides","Venus"], c:"Preparar Marte"}
+                ]
+            },
+            ia: {
+                title: "🤖 Inteligencia Artificial",
+                summary: "La Inteligencia Artificial (IA) es la simulación de procesos de inteligencia humana por sistemas informáticos. Hoy la IA está en asistentes de voz como Siri y Alexa, recomendaciones de Netflix, diagnósticos médicos y vehículos autónomos. El aprendizaje automático (Machine Learning) permite a las máquinas aprender de datos sin programación explícita. Las redes neuronales imitan el cerebro humano. ChatGPT y otros modelos de lenguaje pueden conversar y crear contenido. En el futuro, la IA transformará educación personalizada, medicina preventiva, investigación científica y automatización laboral. Surgirán empleos nuevos mientras otros desaparecen. La IA podría ayudar a resolver cambio climático, enfermedades y pobreza. Los desafíos incluyen ética, privacidad y regulación.",
+                questions: [
+                    {q:"¿Qué es la IA?", opts:["Simulación de inteligencia","Robot","Programa","Juego"], c:"Simulación de inteligencia"},
+                    {q:"¿Ejemplo de IA actual?", opts:["Siri","Televisor","Radio","Reloj"], c:"Siri"},
+                    {q:"¿Qué es Machine Learning?", opts:["Aprender de datos","Programar","Memoria","Procesador"], c:"Aprender de datos"},
+                    {q:"¿Qué imitan las redes neuronales?", opts:["Cerebro humano","Computadora","Internet","Satélite"], c:"Cerebro humano"},
+                    {q:"¿Qué puede hacer ChatGPT?", opts:["Conversar y crear","Solo hablar","Solo escribir","Solo leer"], c:"Conversar y crear"},
+                    {q:"¿La IA transformará la...?", opts:["Educación","Comida","Ropa","Música"], c:"Educación"},
+                    {q:"¿Qué pasará con los empleos?", opts:["Nuevos y otros desaparecen","Todos desaparecen","Nada cambia","Solo aumentan"], c:"Nuevos y otros desaparecen"},
+                    {q:"¿Qué puede ayudar a resolver?", opts:["Cambio climático","Nada","Solo juegos","Solo música"], c:"Cambio climático"},
+                    {q:"¿Desafío de la IA?", opts:["Ética y privacidad","Velocidad","Color","Tamaño"], c:"Ética y privacidad"}
+                ]
+            },
+            oceano: {
+                title: "🌊 Los Océanos",
+                summary: "Los océanos cubren el 71% de la superficie terrestre. Hay cinco océanos principales: Pacífico, Atlántico, Índico, Ártico y Antártico. El océano Pacífico es el más grande y profundo, cubre un tercio de la Tierra. El punto más profundo es la Fosa de las Marianas con 11,034 metros. Los océanos producen más del 50% del oxígeno que respiramos gracias al fitoplancton. La temperatura promedio del océano es de 3.5°C. El océano Atlántico separa América de Europa y África. Los océanos contienen el 97% del agua de la Tierra. La vida marina incluye desde microscópicas bacterias hasta ballenas azules de 30 metros.",
+                questions: [
+                    {q:"¿Qué % de la Tierra cubren?", opts:["71%","60%","80%","50%"], c:"71%"},
+                    {q:"¿Cuántos océanos principales hay?", opts:["5","4","6","3"], c:"5"},
+                    {q:"¿Cuál es el más grande?", opts:["Pacífico","Atlántico","Índico","Ártico"], c:"Pacífico"},
+                    {q:"¿Punto más profundo?", opts:["Fosa Marianas","Fosa Java","Fosa Tonga","Fosa Japón"], c:"Fosa Marianas"},
+                    {q:"¿Metros de la Fosa Marianas?", opts:["11,034","10,000","12,000","9,000"], c:"11,034"},
+                    {q:"¿Qué produce el 50% del oxígeno?", opts:["Fitoplancton","Algas","Árboles","Plantas"], c:"Fitoplancton"},
+                    {q:"¿% del agua de la Tierra?", opts:["97%","90%","85%","100%"], c:"97%"},
+                    {q:"¿Temperatura promedio?", opts:["3.5°C","10°C","0°C","15°C"], c:"3.5°C"},
+                    {q:"¿Animal de 30 metros?", opts:["Ballena azul","Tiburón","Calamar","Orca"], c:"Ballena azul"}
+                ]
+            }
+        };
+        
+        // ==================== SISTEMA DE ESTADÍSTICAS ====================
+        
+        function getStats() {
+            const saved = localStorage.getItem('gymStats');
+            if (saved) return JSON.parse(saved);
+            return {
+                totalSessions: 0,
+                familyPlayed: 0,
+                topicsCompleted: 0,
+                correctAnswers: 0,
+                totalQuestions: 0,
+                topicHistory: []
+            };
+        }
+        
+        function saveStats(stats) {
+            localStorage.setItem('gymStats', JSON.stringify(stats));
+        }
+        
+        function recordAnswer(correct) {
+            const stats = getStats();
+            stats.totalQuestions++;
+            if (correct) stats.correctAnswers++;
+            saveStats(stats);
+        }
+        
+        function recordTopicComplete(topicName, score, total) {
+            const stats = getStats();
+            stats.totalSessions++;
+            stats.topicsCompleted++;
+            stats.topicHistory.unshift({
+                topic: topicName,
+                score: score,
+                total: total,
+                date: new Date().toLocaleDateString('es-ES')
+            });
+            if (stats.topicHistory.length > 10) stats.topicHistory.pop();
+            saveStats(stats);
+        }
+        
+        function recordFamilyPlayed() {
+            const stats = getStats();
+            stats.totalSessions++;
+            stats.familyPlayed++;
+            saveStats(stats);
+        }
+        
+        // ==================== VARIABLES GLOBALES ====================
+        
+        let currentLevel = 1;
+        let currentQuestionIndex = 0;
+        let currentQuestions = [];
+        let selectedTopic = null;
+        let learnCurrentQ = 0;
+        let learnCorrect = 0;
+        
+        // ==================== FUNCIONES AUXILIARES ====================
+        
+        function shuffle(arr) {
+            const a = [...arr];
+            for (let i = a.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [a[i], a[j]] = [a[j], a[i]];
+            }
+            return a;
+        }
+        
+        function generateOptions(correct) {
+            const opts = [correct];
+            const avail = allNames.filter(n => n !== correct);
+            const shuf = shuffle(avail);
+            for (let i = 0; i < 5 && i < shuf.length; i++) {
+                opts.push(shuf[i]);
+            }
+            return shuffle(opts);
+        }
+        
+        // ==================== NAVEGACIÓN ====================
+        
+        function goToMenu() {
+            document.getElementById('menu').style.display = 'block';
+            document.getElementById('familyScreen').classList.remove('active');
+            document.getElementById('learnScreen').classList.remove('active');
+            document.getElementById('statsScreen').classList.remove('active');
+            resetLearn();
+        }
+        
+        function goToFamily() {
+            document.getElementById('menu').style.display = 'none';
+            document.getElementById('familyScreen').classList.add('active');
+            startFamilyGame();
+        }
+        
+        function goToLearn() {
+            document.getElementById('menu').style.display = 'none';
+            document.getElementById('learnScreen').classList.add('active');
+            showTopics();
+        }
+        
+        function goToStats() {
+            document.getElementById('menu').style.display = 'none';
+            document.getElementById('statsScreen').classList.add('active');
+            renderStats();
+        }
+        
+        // ==================== ESTADÍSTICAS ====================
+        
+        function renderStats() {
+            const stats = getStats();
+            
+            document.getElementById('statTotalSessions').textContent = stats.totalSessions;
+            
+            const acc = stats.totalQuestions > 0 
+                ? Math.round((stats.correctAnswers / stats.totalQuestions) * 100) 
+                : 0;
+            document.getElementById('statAccuracy').textContent = acc + '%';
+            
+            document.getElementById('statFamilyPlayed').textContent = stats.familyPlayed;
+            document.getElementById('statTopicsCompleted').textContent = stats.topicsCompleted;
+            
+            const historyDiv = document.getElementById('topicHistory');
+            historyDiv.innerHTML = '';
+            
+            if (stats.topicHistory.length === 0) {
+                historyDiv.innerHTML = '<p style="text-align: center; color: #999; padding: 30px; font-style: italic;">Aún no has completado ningún tema educativo</p>';
+            } else {
+                stats.topicHistory.forEach(item => {
+                    const div = document.createElement('div');
+                    div.className = 'history-item';
+                    div.innerHTML = `
+                        <div class="info">
+                            <strong>${item.topic}</strong>
+                            <small>${item.date}</small>
+                        </div>
+                        <div class="score">${item.score}/${item.total}</div>
+                    `;
+                    historyDiv.appendChild(div);
+                });
+            }
+        }
+        
+        // ==================== JUEGO: MI FAMILIA ====================
+        
+        function startFamilyGame() {
+            currentQuestionIndex = 0;
+            document.getElementById('familyComplete').style.display = 'none';
+            document.getElementById('familyQuiz').style.display = 'block';
+            
+            // Seleccionar 4 preguntas aleatorias del nivel
+            const allQs = familyData[currentLevel];
+            const numQs = Math.min(4, allQs.length);
+            currentQuestions = shuffle(allQs).slice(0, numQs);
+            
+            document.getElementById('familyTitle').textContent = levelTitles[currentLevel];
+            updateFamProgress();
+            showFamilyQuestion();
+        }
+        
+        function updateFamProgress() {
+            const pct = (currentQuestionIndex / currentQuestions.length) * 100;
+            document.getElementById('famProgress').style.width = pct + '%';
+            document.getElementById('famProgressText').textContent = Math.round(pct) + '%';
+        }
+        
+        function showFamilyQuestion() {
+            if (currentQuestionIndex >= currentQuestions.length) {
+                document.getElementById('familyQuiz').style.display = 'none';
+                document.getElementById('familyComplete').style.display = 'block';
+                if (currentLevel === 8) recordFamilyPlayed();
+                return;
+            }
+            
+            const q = currentQuestions[currentQuestionIndex];
+            document.getElementById('familyPhoto').textContent = q.emoji;
+            document.getElementById('familyHint').textContent = q.hint;
+            document.getElementById('familyFeedback').innerHTML = '';
+            
+            const cont = document.getElementById('familyOptions');
+            cont.innerHTML = '';
+            
+            const opts = generateOptions(q.name);
+            opts.forEach(o => {
+                const div = document.createElement('div');
+                div.className = 'option';
+                div.textContent = o;
+                div.onclick = () => checkFamilyAnswer(o, q.name, div);
+                cont.appendChild(div);
+            });
+        }
+        
+        function checkFamilyAnswer(sel, cor, el) {
+            const all = document.querySelectorAll('#familyOptions .option');
+            all.forEach(o => o.style.pointerEvents = 'none');
+            
+            const isCorrect = sel === cor;
+            recordAnswer(isCorrect);
+            
+            if (isCorrect) {
+                el.classList.add('correct');
+                document.getElementById('familyFeedback').innerHTML = 
+                    '<div class="feedback success">¡Correcto! 🎉</div>';
+                
+                setTimeout(() => { 
+                    currentQuestionIndex++; 
+                    updateFamProgress();
+                    showFamilyQuestion(); 
+                }, 2000);
+            } else {
+                el.classList.add('incorrect');
+                document.getElementById('familyFeedback').innerHTML = 
+                    '<div class="feedback error">Intenta de nuevo 💪</div>';
+                
+                setTimeout(() => {
+                    el.classList.remove('incorrect');
+                    all.forEach(o => o.style.pointerEvents = 'auto');
+                    document.getElementById('familyFeedback').innerHTML = '';
+                }, 1500);
+            }
+        }
+        
+        function nextLevel() {
+            if (currentLevel < 8) {
+                currentLevel++;
+                startFamilyGame();
+            } else {
+                goToMenu();
+            }
+        }
+        
+        // ==================== JUEGO: APRENDE Y RECUERDA ====================
+        
+        function showTopics() {
+            const list = document.getElementById('topicList');
+            list.innerHTML = '';
+            
+            for (let key in topics) {
+                const btn = document.createElement('div');
+                btn.className = 'topic-btn';
+                btn.textContent = topics[key].title;
+                btn.onclick = () => selectTopic(key);
+                list.appendChild(btn);
+            }
+        }
+        
+        function selectTopic(key) {
+            selectedTopic = topics[key];
+            document.getElementById('topicSelection').style.display = 'none';
+            document.getElementById('learnSummary').style.display = 'block';
+            document.getElementById('learnTopicTitle').textContent = selectedTopic.title;
+            document.getElementById('summaryText').textContent = selectedTopic.summary;
+        }
+        
+        function startQuiz() {
+            learnCurrentQ = 0;
+            learnCorrect = 0;
+            document.getElementById('learnSummary').style.display = 'none';
+            document.getElementById('learnQuiz').style.display = 'block';
+            showLearnQuestion();
+        }
+        
+        function showLearnQuestion() {
+            const q = selectedTopic.questions[learnCurrentQ];
+            
+            const pct = (learnCurrentQ / selectedTopic.questions.length) * 100;
+            document.getElementById('learnProgress').style.width = pct + '%';
+            document.getElementById('learnProgressText').textContent = Math.round(pct) + '%';
+            
+            document.getElementById('learnQuizTitle').textContent = 
+                `Pregunta ${learnCurrentQ + 1} de ${selectedTopic.questions.length}`;
+            document.getElementById('learnQuestion').textContent = q.q;
+            document.getElementById('learnFeedback').innerHTML = '';
+            
+            const cont = document.getElementById('learnOptions');
+            cont.innerHTML = '';
+            
+            const opts = shuffle([...q.opts]);
+            opts.forEach(o => {
+                const div = document.createElement('div');
+                div.className = 'option';
+                div.textContent = o;
+                div.onclick = () => checkLearnAnswer(o, q.c, div);
+                cont.appendChild(div);
+            });
+        }
+        
+        function checkLearnAnswer(sel, cor, el) {
+            const all = document.querySelectorAll('#learnOptions .option');
+            all.forEach(o => o.style.pointerEvents = 'none');
+            
+            const isCorrect = sel === cor;
+            recordAnswer(isCorrect);
+            
+            if (isCorrect) {
+                el.classList.add('correct');
+                learnCorrect++;
+                document.getElementById('learnFeedback').innerHTML = 
+                    '<div class="feedback success">¡Correcto! 🎉</div>';
+                
+                setTimeout(() => {
+                    learnCurrentQ++;
+                    if (learnCurrentQ < selectedTopic.questions.length) {
+                        showLearnQuestion();
+                    } else {
+                        recordTopicComplete(selectedTopic.title, learnCorrect, selectedTopic.questions.length);
+                        document.getElementById('learnQuiz').style.display = 'none';
+                        document.getElementById('learnComplete').style.display = 'block';
+                        document.getElementById('learnScore').textContent = 
+                            `¡Respondiste ${learnCorrect} de ${selectedTopic.questions.length} correctamente!`;
+                    }
+                }, 2000);
+            } else {
+                el.classList.add('incorrect');
+                document.getElementById('learnFeedback').innerHTML = 
+                    '<div class="feedback error">Intenta de nuevo 💪</div>';
+                
+                setTimeout(() => {
+                    el.classList.remove('incorrect');
+                    all.forEach(o => o.style.pointerEvents = 'auto');
+                    document.getElementById('learnFeedback').innerHTML = '';
+                }, 1500);
+            }
+        }
+        
+        function resetLearn() {
+            document.getElementById('topicSelection').style.display = 'block';
+            document.getElementById('learnSummary').style.display = 'none';
+            document.getElementById('learnQuiz').style.display = 'none';
+            document.getElementById('learnComplete').style.display = 'none';
+            selectedTopic = null;
+        }
+    </script>
+</body>
+</html>
